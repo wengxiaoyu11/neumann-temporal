@@ -1,0 +1,86 @@
+{
+  "human/1": {
+    "semantic_category": "entity_property",
+    "argument_roles": ["entity"],
+    "temporal_kind": "static",
+    "valuation_source": "knowledge"
+  },
+  "next/2": {
+    "semantic_category": "temporal_order",
+    "argument_roles": ["earlier_time", "later_time"],
+    "temporal_kind": "temporal_relation",
+    "valuation_source": "clock"
+  },
+  "before/2": {
+    "semantic_category": "temporal_order",
+    "argument_roles": ["earlier_time", "later_time"],
+    "temporal_kind": "temporal_relation",
+    "valuation_source": "reasoning"
+  },
+  "near/3": {
+    "semantic_category": "spatial_relation",
+    "argument_roles": ["figure", "reference", "time"],
+    "temporal_kind": "instantaneous",
+    "valuation_source": "perception"
+  },
+  "visible/2": {
+    "semantic_category": "perception",
+    "argument_roles": ["entity", "time"],
+    "temporal_kind": "instantaneous",
+    "valuation_source": "perception"
+  },
+  "fast/2": {
+    "semantic_category": "dynamic_state",
+    "argument_roles": ["moving_entity", "time"],
+    "temporal_kind": "instantaneous",
+    "valuation_source": "robot_state"
+  },
+  "tracked/3": {
+    "semantic_category": "identity_relation",
+    "argument_roles": ["entity", "start_time", "end_time"],
+    "temporal_kind": "transition",
+    "valuation_source": "tracking"
+  },
+  "distance_decreasing/4": {
+    "semantic_category": "dynamic_relation",
+    "argument_roles": ["moving_entity", "reference_entity", "start_time", "end_time"],
+    "temporal_kind": "transition",
+    "valuation_source": "geometry"
+  },
+  "distance_increasing/4": {
+    "semantic_category": "dynamic_relation",
+    "argument_roles": ["moving_entity", "reference_entity", "start_time", "end_time"],
+    "temporal_kind": "transition",
+    "valuation_source": "geometry"
+  },
+  "approaching/4": {
+    "semantic_category": "dynamic_relation",
+    "argument_roles": ["moving_entity", "reference_entity", "start_time", "end_time"],
+    "temporal_kind": "transition",
+    "valuation_source": "reasoning"
+  },
+  "moving_away/4": {
+    "semantic_category": "dynamic_relation",
+    "argument_roles": ["moving_entity", "reference_entity", "start_time", "end_time"],
+    "temporal_kind": "transition",
+    "valuation_source": "reasoning"
+  },
+  "previously_seen/2": {
+    "semantic_category": "historical_context",
+    "argument_roles": ["entity", "time"],
+    "temporal_kind": "historical",
+    "valuation_source": "reasoning"
+  },
+  "unsafe_approach/3": {
+    "semantic_category": "safety_relation",
+    "argument_roles": ["moving_entity", "reference_entity", "time"],
+    "temporal_kind": "instantaneous",
+    "valuation_source": "reasoning"
+  },
+  "unsafe/2": {
+    "semantic_category": "safety_state",
+    "argument_roles": ["entity", "time"],
+    "temporal_kind": "instantaneous",
+    "valuation_source": "reasoning"
+  }
+}

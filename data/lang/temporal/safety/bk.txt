@@ -1,0 +1,3 @@
+next(past2,past1).
+next(past1,now).
+human(human0).

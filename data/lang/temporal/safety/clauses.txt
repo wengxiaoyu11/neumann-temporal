@@ -1,0 +1,7 @@
+before(T1,T2):-next(T1,T2).
+before(T1,T3):-before(T1,T2),next(T2,T3).
+approaching(X,Y,T1,T2):-distance_decreasing(X,Y,T1,T2),tracked(X,T1,T2),tracked(Y,T1,T2),next(T1,T2).
+moving_away(X,Y,T1,T2):-distance_increasing(X,Y,T1,T2),tracked(X,T1,T2),tracked(Y,T1,T2),next(T1,T2).
+previously_seen(O,T2):-visible(O,T1),before(T1,T2).
+unsafe_approach(R,H,T2):-human(H),approaching(R,H,T1,T2),near(R,H,T2),fast(R,T2).
+unsafe(R,T):-unsafe_approach(R,H,T).

@@ -83,5 +83,38 @@ More scripts are available:
 
 [Solving Behind-the-Scenes](./scripts/solve_behind-the-scenes.sh)
 
+## Run the symbolic temporal safety example
+
+With the NEUMANN dependencies installed, run the CPU demo from the repository root.
+
+```sh
+python src/run_temporal.py
+```
+
+The program in `data/lang/temporal/safety/` represents `past2`, `past1` and
+`now` as constants of type `time`. Its background facts supply the
+adjacent `next/2` pairs. Horn clauses derive time order, movement toward or
+away from a person, past visibility, and the example safety score. The
+optional `predicate_metadata.json` records argument roles and valuation
+sources for the predicates in this language.
+
+The demo assigns the same final-frame observations to two histories. Their
+distance trends lead to different `approaching/4`, `moving_away/4`, and
+`unsafe/2` scores. The reasoner uses the original differentiable message
+passing for three rounds. Each sample starts with a fresh valuation over the
+same graph. The printed values are fuzzy truth scores for the example rules.
+
+To supply your own symbolic observations in Python, call
+`build_temporal_reasoner()` from `src/run_temporal.py`. Pass the reasoner's
+atoms, the returned background facts, and a list of observation dictionaries
+to `make_initial_valuations()`. Each dictionary maps a ground atom such as
+`near(robot0,human0,now)` to a score between zero and one. Forward the resulting
+batch through the reasoner. Omitted observations start at zero and the rules
+compute the derived scores. The example uses manually assigned observations.
+
+```sh
+python -m unittest discover -s tests -v
+```
+
 # LICENSE
 See [LICENSE](./LICENSE). The [src/yolov5](./src/yolov5) folder is following [GPL3](./src/yolov5/LICENSE) license.

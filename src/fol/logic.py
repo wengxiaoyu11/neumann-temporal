@@ -404,11 +404,30 @@ class Predicate():
         dtypes (List[DataTypes]): The data types of the arguments for the predicate.
     """
 
-    def __init__(self, name, arity, dtypes):
+    semantic_category = None
+    temporal_kind = None
+    valuation_source = None
+
+    def __init__(self, name, arity, dtypes, *, semantic_category=None,
+                 argument_roles=None, temporal_kind=None, valuation_source=None):
+        if len(dtypes) != arity:
+            raise ValueError(f"{name}/{arity} requires {arity} argument types")
+        roles = (None,) * arity if argument_roles is None else tuple(argument_roles)
+        if len(roles) != arity:
+            raise ValueError(f"{name}/{arity} requires {arity} argument roles")
+
         self.name = name
         self.arity = arity
         self.dtypes = dtypes  # mode = List[dtype]
         self.is_neural = False
+        self.semantic_category = semantic_category
+        self._argument_roles = roles
+        self.temporal_kind = temporal_kind
+        self.valuation_source = valuation_source
+
+    @property
+    def argument_roles(self):
+        return getattr(self, "_argument_roles", (None,) * self.arity)
 
     def __str__(self):
         # return self.name
@@ -436,11 +455,8 @@ class NeuralPredicate(Predicate):
         dtypes (List[DataTypes]): The data types of the arguments for the predicate.
     """
 
-    def __init__(self, name, arity, dtypes):
-        super(NeuralPredicate, self).__init__(name, arity, dtypes)
-        self.name = name
-        self.arity = arity
-        self.dtypes = dtypes
+    def __init__(self, name, arity, dtypes, **metadata):
+        super().__init__(name, arity, dtypes, **metadata)
         self.is_neural = True
 
     def __str__(self):
@@ -471,6 +487,21 @@ class Atom():
         self.terms = terms
         self.neg_state = False
         self.is_neural = pred.is_neural
+
+    @property
+    def time_terms(self):
+        """Return the terms in time-typed argument positions."""
+        return self.get_terms_by_dtype("time")
+
+    @property
+    def is_temporal(self):
+        return bool(self.time_terms)
+
+    def get_term_by_role(self, role):
+        return self.terms[self.pred.argument_roles.index(role)]
+
+    def get_role_bindings(self):
+        return list(zip(self.pred.argument_roles, self.terms))
 
     def __eq__(self, other):
         if other == None:

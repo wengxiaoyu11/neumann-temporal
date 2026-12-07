@@ -30,7 +30,7 @@ def get_lang(lark_path, lang_base_path, dataset_type, dataset, term_depth, use_l
     bk = du.load_atoms(du.base_path + 'bk.txt', lang)
     terms = generate_terms(lang, max_depth=term_depth)
     print("{} terms are generated!".format(len(terms)))
-    atoms = generate_atoms(lang, terms, dataset_type)
+    atoms = generate_atoms(lang, terms, dataset_type, bk=bk)
     print("{} ground atoms are generated!".format(len(atoms)))
     # atoms = du.get_facts(lang)
     return lang, clauses, bk, bk_clauses, terms, atoms
@@ -53,7 +53,7 @@ def get_lang_behind_the_scenes(lark_path, lang_base_path, term_depth):
     print("Generating Temrs ...")
     terms = generate_terms(lang, max_depth=term_depth)
     print("Generating Atoms ...")
-    atoms = generate_atoms(lang, terms, "")
+    atoms = generate_atoms(lang, terms, "", bk=bk)
     # atoms = du.get_facts(lang)
     return lang, clauses, bk, bk_clauses, terms, atoms
 
@@ -129,11 +129,15 @@ def __generate_terms(lang, max_depth):
                 terms.extend(new_terms)
     return sorted(list(set(terms)))
 
-def generate_atoms(lang, terms, dataset_type, max_term_depth=2):
+def generate_atoms(lang, terms, dataset_type, max_term_depth=2, *, bk=()):
     # spec_atoms = [false, true]
     atoms = []
     # terms = generate_terms(lang, max_depth=max_term_depth)
     for pred in lang.preds:
+        if pred.valuation_source == "clock":
+            # The fixed window's clock facts already have their ground terms.
+            atoms.extend(atom for atom in bk if atom.pred == pred)
+            continue
         dtypes = pred.dtypes
         terms_list = [[term for term in terms if term.dtype == dtype]
                       for dtype in dtypes]
@@ -298,5 +302,3 @@ def add_true_atoms(clauses):
 
 def remove_true_atoms(clauses):
     return [remove_true_atom(c) for c in clauses]
-
-    

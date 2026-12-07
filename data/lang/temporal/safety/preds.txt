@@ -1,0 +1,12 @@
+human:1:object
+next:2:time,time
+before:2:time,time
+fast:2:object,time
+tracked:3:object,time,time
+distance_decreasing:4:object,object,time,time
+distance_increasing:4:object,object,time,time
+approaching:4:object,object,time,time
+moving_away:4:object,object,time,time
+previously_seen:2:object,time
+unsafe_approach:3:object,object,time
+unsafe:2:object,time

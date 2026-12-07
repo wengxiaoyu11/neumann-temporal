@@ -34,7 +34,12 @@ class ExpTree(Transformer):
     def atom(self, trees):
         pred = trees[0]
         args = flatten([trees[1]])
-        return Atom(pred, args)
+        atom = Atom(pred, args)
+        if atom.is_temporal:
+            for term, dtype in zip(args, pred.dtypes):
+                if not term.is_var() and getattr(term.dtype, "name", None) != dtype.name:
+                    raise ValueError(f"{term} must have type {dtype} in {atom}")
+        return atom
 
     def args(self, content):
         if len(content) == 1:
@@ -43,8 +48,9 @@ class ExpTree(Transformer):
             return [content[0]] + content[1:]
 
     def const(self, name):
-        dtype = self.lang.get_by_dtype_name(name[0])
-        return Const(name[0], dtype)
+        const_name = name[0]
+        matches = [const for const in self.lang.consts if const.name == const_name]
+        return matches[0] if len(matches) == 1 else Const(const_name)
 
     def variable(self, name):
         return Var(name[0])

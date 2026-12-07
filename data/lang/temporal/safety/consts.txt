@@ -1,0 +1,2 @@
+object:robot0,human0
+time:past2,past1,now

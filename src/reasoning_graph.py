@@ -23,9 +23,11 @@ class ReasoningGraphModule(object):
         device (device): A device.
         max_term_depth (int): The maximum depth (height) of the term in terms of the functors.
         init (bool): The flag whether the initialization is performed or not.
+        grounding_jobs (int): Number of workers for clause grounding.
     """
 
-    def __init__(self, clauses, facts, terms, lang, device, max_term_depth, init=True, clause_casche=set(), grounding_casche={}):
+    def __init__(self, clauses, facts, terms, lang, device, max_term_depth, init=True,
+                 clause_casche=set(), grounding_casche={}, *, grounding_jobs=20):
         self.lang = lang
         self.clauses = clauses
         self.facts = facts
@@ -35,6 +37,7 @@ class ReasoningGraphModule(object):
         self.max_term_depth = max_term_depth
         self.grounding_casche = grounding_casche
         self.clause_casche = clause_casche
+        self.grounding_jobs = grounding_jobs
         if init:
             self.fact_index_dict = self._build_fact_index_dict(facts)
             self.grounded_clauses, self.clause_indices = self._ground_clauses(
@@ -50,9 +53,10 @@ class ReasoningGraphModule(object):
             print("Converting to PyG object ...")
             self.pyg_data = from_networkx(self.networkx_graph)
             self.edge_index = self.pyg_data.edge_index.to(device)
-            self.edge_type = torch.tensor(self.pyg_data.etype).to(device)
-            self.edge_clause_index = torch.tensor(
-                self.pyg_data.clause_index).to(device)
+            self.edge_type = torch.as_tensor(self.pyg_data.etype, device=device)
+            self.edge_clause_index = torch.as_tensor(
+                self.pyg_data.clause_index, device=device
+            )
             self.num_nodes = len(self.node_labels)
 
     def _build_fact_index_dict(self, facts):
@@ -94,7 +98,9 @@ class ReasoningGraphModule(object):
             lang (Language): A language.
         """
 
-        ground_clauses_list = Parallel(n_jobs=20)([delayed(self._ground_clause)(clause) for clause in clauses])
+        ground_clauses_list = Parallel(n_jobs=self.grounding_jobs)(
+            delayed(self._ground_clause)(clause) for clause in clauses
+        )
         # update casche
         #for i, c in enumerate(clauses):
         #    self.clause_casche.add(c)

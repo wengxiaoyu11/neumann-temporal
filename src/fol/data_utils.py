@@ -1,4 +1,6 @@
+import json
 import os.path
+from pathlib import Path
 
 from lark import Lark
 
@@ -44,15 +46,11 @@ class DataUtils(object):
         atoms = []
 
         if os.path.isfile(path):
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 for line in f:
-                    if line[-1] == '\n':
-                        line = line[:-2]
-                    else:
-                        line = line[:-1]
-                    tree = self.lp_atom.parse(line)
-                    atom = ExpTree(lang).transform(tree)
-                    atoms.append(atom)
+                    line = line.strip()
+                    if line and not line.startswith("#"):
+                        atoms.append(self.parse_atom(line, lang))
         return atoms
 
     def load_preds(self, path):
@@ -154,6 +152,13 @@ class DataUtils(object):
         tree = self.lp_clause.parse(clause_str)
         return ExpTree(lang).transform(tree)
 
+    def parse_atom(self, atom_str, lang):
+        atom_str = atom_str.strip()
+        if atom_str.endswith("."):
+            atom_str = atom_str[:-1]
+        tree = self.lp_atom.parse(atom_str)
+        return ExpTree(lang).transform(tree)
+
     def get_clauses(self, lang):
         return self.load_clauses(self.base_path + 'clauses.txt', lang)
 
@@ -163,6 +168,23 @@ class DataUtils(object):
     def get_facts(self, lang):
         return self.load_atoms(self.base_path + 'facts.txt', lang)
 
+    def load_predicate_metadata(self, preds):
+        path = Path(self.base_path) / "predicate_metadata.json"
+        if not path.is_file():
+            return preds
+
+        with path.open(encoding="utf-8") as metadata_file:
+            metadata = json.load(metadata_file)
+        signatures = [f"{pred.name}/{pred.arity}" for pred in preds]
+        unknown = set(metadata).difference(signatures)
+        if unknown:
+            raise ValueError(f"Unknown predicate signatures in {path}: {', '.join(sorted(unknown))}")
+
+        return [
+            type(pred)(pred.name, pred.arity, pred.dtypes, **metadata.get(signature, {}))
+            for pred, signature in zip(preds, signatures)
+        ]
+
     def load_language(self):
         """Load language, background knowledge, and clauses from files.
         """
@@ -171,5 +193,5 @@ class DataUtils(object):
         consts = self.load_consts(self.base_path + 'consts.txt')
         funcs = self.load_funcs(self.base_path + 'funcs.txt')
         #terms = self.load_terms(self.base_path + 'terms.txt')
-        lang = Language(preds, funcs, consts)
+        lang = Language(self.load_predicate_metadata(preds), funcs, consts)
         return lang

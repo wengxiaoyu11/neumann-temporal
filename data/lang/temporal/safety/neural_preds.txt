@@ -1,0 +1,2 @@
+near:3:object,object,time
+visible:2:object,time
